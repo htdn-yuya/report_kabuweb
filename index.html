@@ -36,7 +36,7 @@
     padding: 18px 20px 16px;
   }
   .header-inner {
-    max-width: 1220px;
+    max-width: 1280px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
@@ -79,7 +79,7 @@
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
   }
   .tab-bar {
-    max-width: 1220px;
+    max-width: 1280px;
     margin: 0 auto;
     display: flex;
     gap: 4px;
@@ -108,7 +108,7 @@
   }
 
   .container {
-    max-width: 1220px;
+    max-width: 1280px;
     margin: 18px auto 0;
     padding: 0 16px;
   }
@@ -205,11 +205,38 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  .nowrap { white-space: nowrap; }
+  .code-cell {
+    white-space: nowrap;
+    width: 1%;
+  }
+  .code-chip {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-weight: 700;
+    font-size: 12px;
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 2px 7px;
+    border-radius: 5px;
+    letter-spacing: 0.03em;
+  }
+  .name-cell {
+    min-width: 165px;
+    line-height: 1.35;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .sector-cell {
+    min-width: 115px;
+    white-space: nowrap;
+    color: #475569;
+  }
   .sub { color: var(--sub); font-size: 11.5px; }
   .pos { color: var(--pos); font-weight: 600; }
   .neg { color: var(--neg); font-weight: 600; }
   .muted { color: var(--sub); text-align: center !important; padding: 16px; }
-  .note-col { font-size: 11.5px; color: #475569; min-width: 180px; }
+  .note-col { font-size: 11.5px; color: #475569; min-width: 200px; }
 
   .badge {
     display: inline-block;
@@ -299,7 +326,7 @@
   }
 
   footer {
-    max-width: 1220px;
+    max-width: 1280px;
     margin: 18px auto 0;
     padding: 0 16px;
     text-align: center;
@@ -321,6 +348,9 @@
     .card-value { font-size: 17px; }
     .scroll-hint { display: block; }
     .chart-grid { grid-template-columns: 1fr; }
+    th, td { padding: 8px 8px; }
+    .name-cell { min-width: 165px; }
+    .sector-cell { min-width: 115px; }
   }
 </style>
 </head>
@@ -331,8 +361,8 @@
         <h1>日本株スイング運用ダッシュボード</h1>
         <div class="header-meta">
           シグナル基準日: <strong>2026-12-10</strong> ／
-          最終更新: 2026-12-10 16:57 JST ／
-          モデル: LightGBM 5シード平均（33特徴量）
+          最終更新: 2026-12-10 21:36 JST ／
+          モデル: LightGBM 5シード平均（33特徴量 / 当日指値 +1.0%）
         </div>
       </div>
       <div class="status-pills">
@@ -369,7 +399,7 @@
         <h2>条件通過 上位10銘柄（予算制約なし）</h2>
         <p class="section-note">
           流動性（20日平均売買代金 &gt;= 5億円）・株式分割異常除外・14日ATR上限（&lt;= 5.0%）を通過した上位銘柄です。
-          「100株必要資金目安」は寄付ギャップアップ余力（+3%）を含みます。スコア閾値（&gt;= +0.0020）通過は <strong>0銘柄</strong> です。
+          「買い指値上限」は前日終値 +1.0%（呼値切り下げ）、「100株必要資金」は指値上限ベースです。スコア閾値（&gt;= +0.0020）通過は <strong>0銘柄</strong> です。
         </p>
         <div class="scroll-hint">※表は左右にスクロールできます</div>
         <div class="table-wrap">
@@ -378,17 +408,19 @@
               <tr>
                 <th class="num">順位</th>
                 <th>判定</th>
-                <th>銘柄</th>
+                <th>コード</th>
+                <th>銘柄名</th>
                 <th>業種</th>
                 <th class="num">基準終値</th>
-                <th class="num">100株必要資金目安</th>
+                <th class="num">買い指値 (+1.0%)</th>
+                <th class="num">100株必要資金</th>
                 <th class="num">予測スコア</th>
                 <th class="num">14日ATR</th>
                 <th class="num">利確目安 (+3.0%)</th>
                 <th class="num">損切り目安 (-2.0%)</th>
               </tr>
             </thead>
-            <tbody><tr class=''><td class='num'>1</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>2413 エムスリー</strong></td><td>サービス業</td><td class='num'>1,791.5円</td><td class='num'><strong>184,524円</strong></td><td class='num '>+0.001430</td><td class='num'>3.05%</td><td class='num pos'>1,846.0円</td><td class='num neg'>1,755.0円</td></tr><tr class=''><td class='num'>2</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>9744 メイテックグループホールディングス</strong></td><td>サービス業</td><td class='num'>3,369.0円</td><td class='num'><strong>347,007円</strong></td><td class='num '>+0.001370</td><td class='num'>1.64%</td><td class='num pos'>3,475.0円</td><td class='num neg'>3,300.0円</td></tr><tr class=''><td class='num'>3</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>3626 ＴＩＳＩ</strong></td><td>情報・通信業</td><td class='num'>4,727.0円</td><td class='num'><strong>486,881円</strong></td><td class='num '>+0.001310</td><td class='num'>2.59%</td><td class='num pos'>4,870.0円</td><td class='num neg'>4,630.0円</td></tr><tr class=''><td class='num'>4</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>2432 ディー・エヌ・エー</strong></td><td>情報・通信業</td><td class='num'>2,751.5円</td><td class='num'><strong>283,404円</strong></td><td class='num '>+0.001290</td><td class='num'>2.25%</td><td class='num pos'>2,835.0円</td><td class='num neg'>2,696.0円</td></tr><tr class=''><td class='num'>5</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>4568 第一三共</strong></td><td>医薬品</td><td class='num'>3,022.0円</td><td class='num'><strong>311,266円</strong></td><td class='num '>+0.001132</td><td class='num'>2.60%</td><td class='num pos'>3,115.0円</td><td class='num neg'>2,961.0円</td></tr><tr class=''><td class='num'>6</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>4307 野村総合研究所</strong></td><td>情報・通信業</td><td class='num'>7,486.0円</td><td class='num'><strong>771,058円</strong></td><td class='num '>+0.001110</td><td class='num'>3.22%</td><td class='num pos'>7,720.0円</td><td class='num neg'>7,330.0円</td></tr><tr class=''><td class='num'>7</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>4768 大塚商会</strong></td><td>情報・通信業</td><td class='num'>4,226.0円</td><td class='num'><strong>435,278円</strong></td><td class='num '>+0.001078</td><td class='num'>3.13%</td><td class='num pos'>4,355.0円</td><td class='num neg'>4,140.0円</td></tr><tr class=''><td class='num'>8</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>4684 オービック</strong></td><td>情報・通信業</td><td class='num'>6,879.0円</td><td class='num'><strong>708,537円</strong></td><td class='num '>+0.001075</td><td class='num'>2.38%</td><td class='num pos'>7,090.0円</td><td class='num neg'>6,740.0円</td></tr><tr class=''><td class='num'>9</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>3659 ネクソン</strong></td><td>情報・通信業</td><td class='num'>3,442.0円</td><td class='num'><strong>354,526円</strong></td><td class='num '>+0.000980</td><td class='num'>3.35%</td><td class='num pos'>3,550.0円</td><td class='num neg'>3,370.0円</td></tr><tr class=''><td class='num'>10</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>3765 ガンホー・オンライン・エンターテイメント</strong></td><td>情報・通信業</td><td class='num'>2,704.0円</td><td class='num'><strong>278,512円</strong></td><td class='num '>+0.000966</td><td class='num'>2.82%</td><td class='num pos'>2,786.0円</td><td class='num neg'>2,649.0円</td></tr></tbody>
+            <tbody><tr class=''><td class='num'>1</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>2413</span></td><td class='name-cell'><strong>エムスリー</strong></td><td class='sector-cell'>サービス業</td><td class='num'>1,791.5円</td><td class='num'><strong>1,809.0円</strong></td><td class='num'><strong>180,900円</strong></td><td class='num '>+0.001430</td><td class='num'>3.05%</td><td class='num pos'>1,864.0円</td><td class='num neg'>1,772.0円</td></tr><tr class=''><td class='num'>2</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>9744</span></td><td class='name-cell'><strong>メイテックグループホールディングス</strong></td><td class='sector-cell'>サービス業</td><td class='num'>3,369.0円</td><td class='num'><strong>3,400.0円</strong></td><td class='num'><strong>340,000円</strong></td><td class='num '>+0.001370</td><td class='num'>1.64%</td><td class='num pos'>3,505.0円</td><td class='num neg'>3,330.0円</td></tr><tr class=''><td class='num'>3</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>3626</span></td><td class='name-cell'><strong>ＴＩＳＩ</strong></td><td class='sector-cell'>情報・通信業</td><td class='num'>4,727.0円</td><td class='num'><strong>4,770.0円</strong></td><td class='num'><strong>477,000円</strong></td><td class='num '>+0.001310</td><td class='num'>2.59%</td><td class='num pos'>4,915.0円</td><td class='num neg'>4,670.0円</td></tr><tr class=''><td class='num'>4</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>2432</span></td><td class='name-cell'><strong>ディー・エヌ・エー</strong></td><td class='sector-cell'>情報・通信業</td><td class='num'>2,751.5円</td><td class='num'><strong>2,779.0円</strong></td><td class='num'><strong>277,900円</strong></td><td class='num '>+0.001290</td><td class='num'>2.25%</td><td class='num pos'>2,863.0円</td><td class='num neg'>2,723.0円</td></tr><tr class=''><td class='num'>5</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>4568</span></td><td class='name-cell'><strong>第一三共</strong></td><td class='sector-cell'>医薬品</td><td class='num'>3,022.0円</td><td class='num'><strong>3,050.0円</strong></td><td class='num'><strong>305,000円</strong></td><td class='num '>+0.001132</td><td class='num'>2.60%</td><td class='num pos'>3,145.0円</td><td class='num neg'>2,989.0円</td></tr><tr class=''><td class='num'>6</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>4307</span></td><td class='name-cell'><strong>野村総合研究所</strong></td><td class='sector-cell'>情報・通信業</td><td class='num'>7,486.0円</td><td class='num'><strong>7,560.0円</strong></td><td class='num'><strong>756,000円</strong></td><td class='num '>+0.001110</td><td class='num'>3.22%</td><td class='num pos'>7,790.0円</td><td class='num neg'>7,400.0円</td></tr><tr class=''><td class='num'>7</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>4768</span></td><td class='name-cell'><strong>大塚商会</strong></td><td class='sector-cell'>情報・通信業</td><td class='num'>4,226.0円</td><td class='num'><strong>4,265.0円</strong></td><td class='num'><strong>426,500円</strong></td><td class='num '>+0.001078</td><td class='num'>3.13%</td><td class='num pos'>4,395.0円</td><td class='num neg'>4,175.0円</td></tr><tr class=''><td class='num'>8</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>4684</span></td><td class='name-cell'><strong>オービック</strong></td><td class='sector-cell'>情報・通信業</td><td class='num'>6,879.0円</td><td class='num'><strong>6,940.0円</strong></td><td class='num'><strong>694,000円</strong></td><td class='num '>+0.001075</td><td class='num'>2.38%</td><td class='num pos'>7,150.0円</td><td class='num neg'>6,800.0円</td></tr><tr class=''><td class='num'>9</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>3659</span></td><td class='name-cell'><strong>ネクソン</strong></td><td class='sector-cell'>情報・通信業</td><td class='num'>3,442.0円</td><td class='num'><strong>3,475.0円</strong></td><td class='num'><strong>347,500円</strong></td><td class='num '>+0.000980</td><td class='num'>3.35%</td><td class='num pos'>3,580.0円</td><td class='num neg'>3,405.0円</td></tr><tr class=''><td class='num'>10</td><td><span class='badge badge-mute'>閾値未満</span></td><td class='code-cell'><span class='code-chip'>3765</span></td><td class='name-cell'><strong>ガンホー・オンライン・エンターテイメント</strong></td><td class='sector-cell'>情報・通信業</td><td class='num'>2,704.0円</td><td class='num'><strong>2,731.0円</strong></td><td class='num'><strong>273,100円</strong></td><td class='num '>+0.000966</td><td class='num'>2.82%</td><td class='num pos'>2,813.0円</td><td class='num neg'>2,676.0円</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -417,17 +449,17 @@
         <div class="card">
           <div class="card-label">決済数 / 勝率</div>
           <div class="card-value">0件 / -</div>
-          <div class="card-sub">勝 0 / 負 0（WF基準: 49.5%）</div>
+          <div class="card-sub">勝 0 / 負 0（WF基準: 47.2%）</div>
         </div>
         <div class="card">
           <div class="card-label">プロフィットファクター</div>
           <div class="card-value">-</div>
-          <div class="card-sub">平均損益: -（WF基準: 1.39）</div>
+          <div class="card-sub">平均損益: -（WF基準: 1.18）</div>
         </div>
         <div class="card">
           <div class="card-label">最大ドローダウン</div>
           <div class="card-value neg">0.00%</div>
-          <div class="card-sub">平均保有: -（WF基準: -12.56%）</div>
+          <div class="card-sub">平均保有: -（WF基準: -15.84%）</div>
         </div>
       </div>
 
@@ -438,9 +470,9 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>状態</th><th>銘柄</th><th>数量 / 単価</th><th>進捗</th><th>利確 / 損切りライン</th></tr>
+              <tr><th>状態</th><th>コード</th><th>銘柄名</th><th>数量 / 単価</th><th>進捗</th><th>利確 / 損切りライン</th></tr>
             </thead>
-            <tbody><tr><td colspan="5" class="muted">現在、予約中・保有中のポジションはありません。</td></tr></tbody>
+            <tbody><tr><td colspan="6" class="muted">現在、予約中・保有中のポジションはありません。</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -476,12 +508,12 @@
           <table>
             <thead>
               <tr>
-                <th>約定日</th><th>決済日</th><th>銘柄</th><th class="num">株数</th>
+                <th>約定日</th><th>決済日</th><th>コード</th><th>銘柄名</th><th class="num">株数</th>
                 <th class="num">買値</th><th class="num">売値</th><th class="num">保有</th><th>理由</th>
                 <th class="num">純損益率</th><th class="num">純損益額</th><th class="num">決済後残高</th>
               </tr>
             </thead>
-            <tbody><tr><td colspan="11" class="muted">決済済みトレードはまだありません。</td></tr></tbody>
+            <tbody><tr><td colspan="12" class="muted">決済済みトレードはまだありません。</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -490,9 +522,9 @@
     <!-- Tab 3: モデル実績 & 運用ガイド -->
     <div id="tab-guide" class="tab-panel" role="tabpanel">
       <section>
-        <h2>現行モデルの理論収益率（予算帯別 5分割WF &amp; 封印ホールドアウト）</h2>
+        <h2>現行モデルの理論収益率（当日指値 +1.0% / 5分割WF &amp; 封印ホールドアウト）</h2>
         <p class="section-note">
-          現行採用モデル（33特徴量・5シード平均・最大1枠・閾値 &gt;= +0.0020・ATR &lt;= 5.0%・往復スリッページ0.10%控除後）の過去データ検証実績です。
+          現行採用モデル（33特徴量・5シード平均・最大1枠・閾値 &gt;= +0.0020・ATR &lt;= 5.0%・当日指値+1.0%・往復スリッページ0.10%控除後）の過去データ検証実績です。
           ※バックテストの理論値であり、実運用では相場環境や寄付ギャップ等により変動します。
         </p>
         <div class="scroll-hint">※表は左右にスクロールできます</div>
@@ -511,11 +543,11 @@
                 <th>帯域の特徴</th>
               </tr>
             </thead>
-            <tbody><tr class=''><td class='num'><strong>100,000円</strong></td><td class='num'>97件</td><td class='num'>47.4%</td><td class='num pos'>+0.099%</td><td class='num'><strong>1.12</strong></td><td class='num pos'><strong>+11.44%</strong></td><td class='num neg'>-11.44%</td><td class='num'>163日</td><td class='note-col'>株価約970円以下に限定されるため上位候補の見送り増</td></tr><tr class=''><td class='num'><strong>300,000円</strong></td><td class='num'>102件</td><td class='num'>54.9%</td><td class='num pos'>+0.329%</td><td class='num'><strong>1.29</strong></td><td class='num pos'><strong>+26.97%</strong></td><td class='num neg'>-19.00%</td><td class='num'>148日</td><td class='note-col'>勝率が高い一方、単一枠のためDDはやや大きめ</td></tr><tr class='row-highlight'><td class='num'><strong>500,000円</strong></td><td class='num'>111件</td><td class='num'>49.5%</td><td class='num pos'>+0.381%</td><td class='num'><strong>1.39</strong></td><td class='num pos'><strong>+37.98%</strong></td><td class='num neg'>-12.56%</td><td class='num'>139日</td><td class='note-col'>現行モデルのスイートスポット（リスクリターン最良）</td></tr><tr class=''><td class='num'><strong>1,000,000円</strong></td><td class='num'>116件</td><td class='num'>46.6%</td><td class='num pos'>+0.289%</td><td class='num'><strong>1.26</strong></td><td class='num pos'><strong>+29.90%</strong></td><td class='num neg'>-18.63%</td><td class='num'>135日</td><td class='note-col'>ほぼ全候補にアクセス可（将来2枠分散の検討圏）</td></tr><tr class=''><td class='num'><strong>2,000,000円</strong></td><td class='num'>119件</td><td class='num'>46.2%</td><td class='num pos'>+0.274%</td><td class='num'><strong>1.20</strong></td><td class='num pos'><strong>+25.70%</strong></td><td class='num neg'>-17.86%</td><td class='num'>129日</td><td class='note-col'>高単価株まで網羅・全帯域プラスを維持</td></tr><tr class=''><td class='num'><strong>5,000,000円</strong></td><td class='num'>119件</td><td class='num'>47.1%</td><td class='num pos'>+0.301%</td><td class='num'><strong>1.25</strong></td><td class='num pos'><strong>+34.37%</strong></td><td class='num neg'>-17.91%</td><td class='num'>128日</td><td class='note-col'>流動性5億円以上フィルタにより大口帯でも安定</td></tr></tbody>
+            <tbody><tr class=''><td class='num'><strong>100,000円</strong></td><td class='num'>94件</td><td class='num'>43.6%</td><td class='num sub'>-</td><td class='num'><strong>1.09</strong></td><td class='num pos'><strong>+8.27%</strong></td><td class='num neg'>-15.41%</td><td class='num sub'>-</td><td class='note-col'>株価約990円以下に限定されるが指値化で改善</td></tr><tr class=''><td class='num'><strong>300,000円</strong></td><td class='num'>102件</td><td class='num'>54.9%</td><td class='num sub'>-</td><td class='num'><strong>1.60</strong></td><td class='num pos'><strong>+63.75%</strong></td><td class='num neg'>-8.44%</td><td class='num sub'>-</td><td class='note-col'>勝率・PFともに極めて高くDDも低水準</td></tr><tr class='row-highlight'><td class='num'><strong>500,000円</strong></td><td class='num'>106件</td><td class='num'>47.2%</td><td class='num pos'>+0.250%</td><td class='num'><strong>1.18</strong></td><td class='num pos'><strong>+19.65%</strong></td><td class='num neg'>-15.84%</td><td class='num sub'>-</td><td class='note-col'>既定運用枠（5分割WF全5/5 Foldプラス・約定率95%）</td></tr><tr class=''><td class='num'><strong>1,000,000円</strong></td><td class='num'>114件</td><td class='num'>44.7%</td><td class='num sub'>-</td><td class='num'><strong>1.22</strong></td><td class='num pos'><strong>+29.27%</strong></td><td class='num neg'>-11.12%</td><td class='num sub'>-</td><td class='note-col'>ほぼ全候補にアクセス可・DD抑制と収益のバランス良好</td></tr><tr class=''><td class='num'><strong>2,000,000円</strong></td><td class='num'>116件</td><td class='num'>45.7%</td><td class='num sub'>-</td><td class='num'><strong>1.26</strong></td><td class='num pos'><strong>+37.16%</strong></td><td class='num neg'>-9.08%</td><td class='num sub'>-</td><td class='note-col'>高単価株まで網羅・DD -9%台で安定推移</td></tr><tr class=''><td class='num'><strong>5,000,000円</strong></td><td class='num'>116件</td><td class='num'>44.8%</td><td class='num sub'>-</td><td class='num'><strong>1.17</strong></td><td class='num pos'><strong>+24.99%</strong></td><td class='num neg'>-11.48%</td><td class='num sub'>-</td><td class='note-col'>流動性5億円以上フィルタにより大口帯でも全帯域プラス</td></tr></tbody>
           </table>
         </div>
         <div class="ho-grid">
-          <div class='ho-card'>  <div class='ho-title'>予算 500,000円（1枠）</div>  <div class='ho-sub'>2026-07-21 ～ 2026-12-02（直近90営業日）</div>  <div class='ho-metrics'>    <div><span>累積収益率</span><strong class='pos'>+8.80%</strong></div>    <div><span>勝率 / 件数</span><strong>62.5% (24件)</strong></div>    <div><span>PF / 平均損益</span><strong>1.53 / +0.515%</strong></div>    <div><span>最大DD</span><strong class='neg'>-3.70%</strong></div>  </div></div><div class='ho-card'>  <div class='ho-title'>予算 1,000,000円（1枠）</div>  <div class='ho-sub'>2026-07-21 ～ 2026-12-02（直近90営業日）</div>  <div class='ho-metrics'>    <div><span>累積収益率</span><strong class='pos'>+6.71%</strong></div>    <div><span>勝率 / 件数</span><strong>60.0% (25件)</strong></div>    <div><span>PF / 平均損益</span><strong>1.28 / +0.365%</strong></div>    <div><span>最大DD</span><strong class='neg'>-7.14%</strong></div>  </div></div>
+          <div class='ho-card'>  <div class='ho-title'>予算 500,000円（1枠）</div>  <div class='ho-sub'>2026-07-22 ～ 2026-12-03（直近90営業日 / 当日指値+1.0%）</div>  <div class='ho-metrics'>    <div><span>累積収益率</span><strong class='pos'>+17.29%</strong></div>    <div><span>勝率 / 件数</span><strong>55.6% (27件)</strong></div>    <div><span>PF / 平均損益</span><strong>1.89 / +0.730%</strong></div>    <div><span>最大DD</span><strong class='neg'>-5.36%</strong></div>  </div></div><div class='ho-card'>  <div class='ho-title'>予算 1,000,000円（1枠）</div>  <div class='ho-sub'>2026-07-22 ～ 2026-12-03（直近90営業日 / 当日指値+1.0%）</div>  <div class='ho-metrics'>    <div><span>累積収益率</span><strong class='pos'>+21.63%</strong></div>    <div><span>勝率 / 件数</span><strong>57.1% (28件)</strong></div>    <div><span>PF / 平均損益</span><strong>2.05 / +0.861%</strong></div>    <div><span>最大DD</span><strong class='neg'>-5.34%</strong></div>  </div></div>
         </div>
       </section>
 
@@ -526,8 +558,8 @@
             <h3>売買ルール・1日の運用フロー</h3>
             <ol>
               <li><strong>大引け後（16:30自動実行）</strong>：日足・5分足の未取得分を自動補完し、モデル再学習と翌営業日の推奨銘柄を算出（スコア &gt;= +0.002 かつ 14日ATR &lt;= 5.0% 未満なら見送り）。</li>
-              <li><strong>翌朝 寄り前（08:45〜08:52）</strong>：気配値・規制情報・余力を確認し、問題なければ <strong>前場寄成（成行買い）</strong> で100株単位発注。既存保有株がある日は損切り逆指値を再セット。</li>
-              <li><strong>翌朝 寄り後（09:05〜09:15）</strong>：約定単価を確認後、サーバーサイドへ <strong>損切り逆指値売り（-2.0%・呼値切り下げ・ヒット後成行）</strong> を常駐。</li>
+              <li><strong>翌朝 寄り前（08:45〜08:52）</strong>：気配値・規制情報・余力を確認し、問題なければ <strong>当日指値買い（前日終値 +1.0%・呼値切り下げ）</strong> で100株単位発注。既存保有株がある日は損切り逆指値を再セット。</li>
+              <li><strong>翌朝 寄り後（09:05〜09:15）</strong>：寄付約定を確認後、サーバーサイドへ <strong>損切り逆指値売り（-2.0%・呼値切り下げ・ヒット後成行）</strong> を常駐（場中約定時は約定確認後にセット）。</li>
               <li><strong>場中（09:00〜15:30）</strong>：利確目安（<strong>+3.0%・呼値切り上げ</strong>）到達時は逆指値を取消して拘束解除後に成行利確（場中疑似OCO監視）。</li>
               <li><strong>満了決済（5営業日目 14:50〜15:15）</strong>：利確・損切り未達のまま最大保有日数に達したら、逆指値を取消して <strong>後場引成</strong> で手仕舞い。</li>
             </ol>
@@ -535,11 +567,11 @@
           <div class="caution-box">
             <h3>運用上の注意点・リスク管理チェック</h3>
             <ul>
-              <li><strong>寄り前ギャップアップ過大は見送り</strong>：前日終値比 +3.0%超の気配値や特別買気配・ストップ高気配は高値掴み・余力不足の原因になるためエントリーしない。</li>
+              <li><strong>上限指値（+1.0%）による高値掴み回避</strong>：寄付が前日終値比 +1.0% 超の場合は飛び付かず、場中に指値上限まで押した場合のみ約定。当日未約定なら自動失効で見送り。</li>
+              <li><strong>場中約定時の損切り保護</strong>：寄付で未約定でも場中に指値約定するケースがあるため、本番移行後は場中にも約定確認→損切り逆指値セットを行う。</li>
               <li><strong>決算発表・材料・規制の確認</strong>：モデルは決算日程を直接織り込んでいないため、保有期間中（1〜5営業日）に本決算・増担保規制・売買停止がないか発注前に目視確認する。</li>
               <li><strong>損切り逆指値は当日限り有効</strong>：仕様上、逆指値は毎営業日失効するため、2日目以降の寄り前に必ず再セットする。</li>
-              <li><strong>現物100株単元＆差金決済禁止</strong>：10万円帯は株価970円以下に限定されパフォーマンスが低下しやすい。また同一資金での同日回転売買は不可。</li>
-              <li><strong>フォワード再現性の確認</strong>：本番移行前はペーパートレードで20〜30件程度の実績を積み、WF基準（勝率約50%前後・PF 1.3前後・最大DD -12〜15%圏）との乖離を点検する。</li>
+              <li><strong>現物100株単元＆差金決済禁止</strong>：同一資金での同日回転売買は不可。本番移行前はペーパートレードで20〜30件程度のフォワード再現性を点検する。</li>
             </ul>
           </div>
         </div>
