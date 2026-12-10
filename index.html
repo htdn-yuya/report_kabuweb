@@ -250,6 +250,7 @@
   .badge-mute { background: #f1f5f9; color: #475569; }
   .badge-pending { background: #fef3c7; color: #92400e; }
   .badge-open { background: #dbeafe; color: #1e40af; }
+  .badge-alert { background: #fee2e2; color: #991b1b; }
 
   .chart-grid {
     display: grid;
@@ -361,7 +362,7 @@
         <h1>日本株スイング運用ダッシュボード</h1>
         <div class="header-meta">
           シグナル基準日: <strong>2026-12-10</strong> ／
-          最終更新: 2026-12-10 21:36 JST ／
+          最終更新: 2026-12-10 22:20 JST ／
           モデル: LightGBM 5シード平均（33特徴量 / 当日指値 +1.0%）
         </div>
       </div>
@@ -522,7 +523,34 @@
     <!-- Tab 3: モデル実績 & 運用ガイド -->
     <div id="tab-guide" class="tab-panel" role="tabpanel">
       <section>
-        <h2>現行モデルの理論収益率（当日指値 +1.0% / 5分割WF &amp; 封印ホールドアウト）</h2>
+        <h2>モデル健全性・劣化モニタリング（自動計測）</h2>
+        <p class="section-note">
+          日次実行の5分割WF結果を <code>backtest_latest.json</code> / <code>model_health_history.csv</code> から自動集計しています。
+          判定: <span class="badge badge-buy">正常 (OK)</span> ／
+          最新基準日: <strong>2026-12-10</strong>（548営業日） ／
+          最新WF RMSE: <strong>0.02643</strong>
+        </p>
+        <div class="chart-grid" style="margin-bottom:14px;">
+          <div class="card"><div class="empty-chart">2営業日以上の実行履歴が溜まるとRMSE推移グラフが表示されます。</div></div>
+          <div class="card"><div class="empty-chart">2営業日以上の実行履歴が溜まるとPF推移グラフが表示されます。</div></div>
+        </div>
+        <div class="scroll-hint">※表は左右にスクロールできます</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>基準日</th><th>判定</th><th class="num">WF RMSE</th>
+                <th class="num">取引数</th><th class="num">勝率</th><th class="num">PF</th>
+                <th class="num">累積収益率</th><th class="num">最大DD</th><th class="num">+Fold</th>
+              </tr>
+            </thead>
+            <tbody><tr><td class='nowrap'>2026-12-10</td><td><span class='badge badge-buy'>正常 (OK)</span></td><td class='num'>0.02643</td><td class='num'>106件</td><td class='num'>47.2%</td><td class='num pos'><strong>1.18</strong></td><td class='num pos'>+19.65%</td><td class='num neg'>-15.84%</td><td class='num'>5/5</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>現行モデルの理論収益率（最新5分割WF自動集計 &amp; 封印ホールドアウト）</h2>
         <p class="section-note">
           現行採用モデル（33特徴量・5シード平均・最大1枠・閾値 &gt;= +0.0020・ATR &lt;= 5.0%・当日指値+1.0%・往復スリッページ0.10%控除後）の過去データ検証実績です。
           ※バックテストの理論値であり、実運用では相場環境や寄付ギャップ等により変動します。
@@ -543,7 +571,7 @@
                 <th>帯域の特徴</th>
               </tr>
             </thead>
-            <tbody><tr class=''><td class='num'><strong>100,000円</strong></td><td class='num'>94件</td><td class='num'>43.6%</td><td class='num sub'>-</td><td class='num'><strong>1.09</strong></td><td class='num pos'><strong>+8.27%</strong></td><td class='num neg'>-15.41%</td><td class='num sub'>-</td><td class='note-col'>株価約990円以下に限定されるが指値化で改善</td></tr><tr class=''><td class='num'><strong>300,000円</strong></td><td class='num'>102件</td><td class='num'>54.9%</td><td class='num sub'>-</td><td class='num'><strong>1.60</strong></td><td class='num pos'><strong>+63.75%</strong></td><td class='num neg'>-8.44%</td><td class='num sub'>-</td><td class='note-col'>勝率・PFともに極めて高くDDも低水準</td></tr><tr class='row-highlight'><td class='num'><strong>500,000円</strong></td><td class='num'>106件</td><td class='num'>47.2%</td><td class='num pos'>+0.250%</td><td class='num'><strong>1.18</strong></td><td class='num pos'><strong>+19.65%</strong></td><td class='num neg'>-15.84%</td><td class='num sub'>-</td><td class='note-col'>既定運用枠（5分割WF全5/5 Foldプラス・約定率95%）</td></tr><tr class=''><td class='num'><strong>1,000,000円</strong></td><td class='num'>114件</td><td class='num'>44.7%</td><td class='num sub'>-</td><td class='num'><strong>1.22</strong></td><td class='num pos'><strong>+29.27%</strong></td><td class='num neg'>-11.12%</td><td class='num sub'>-</td><td class='note-col'>ほぼ全候補にアクセス可・DD抑制と収益のバランス良好</td></tr><tr class=''><td class='num'><strong>2,000,000円</strong></td><td class='num'>116件</td><td class='num'>45.7%</td><td class='num sub'>-</td><td class='num'><strong>1.26</strong></td><td class='num pos'><strong>+37.16%</strong></td><td class='num neg'>-9.08%</td><td class='num sub'>-</td><td class='note-col'>高単価株まで網羅・DD -9%台で安定推移</td></tr><tr class=''><td class='num'><strong>5,000,000円</strong></td><td class='num'>116件</td><td class='num'>44.8%</td><td class='num sub'>-</td><td class='num'><strong>1.17</strong></td><td class='num pos'><strong>+24.99%</strong></td><td class='num neg'>-11.48%</td><td class='num sub'>-</td><td class='note-col'>流動性5億円以上フィルタにより大口帯でも全帯域プラス</td></tr></tbody>
+            <tbody><tr class=''><td class='num'><strong>100,000円</strong></td><td class='num'>94件</td><td class='num'>43.6%</td><td class='num pos'>+0.134%</td><td class='num'><strong>1.09</strong></td><td class='num pos'><strong>+8.27%</strong></td><td class='num neg'>-15.41%</td><td class='num'>159日</td><td class='note-col'>株価約1,000円以下に限定されるため候補数が減少</td></tr><tr class=''><td class='num'><strong>300,000円</strong></td><td class='num'>102件</td><td class='num'>54.9%</td><td class='num pos'>+0.599%</td><td class='num'><strong>1.60</strong></td><td class='num pos'><strong>+63.75%</strong></td><td class='num neg'>-8.44%</td><td class='num'>135日</td><td class='note-col'>株価約3,000円以下に限定（1枠集中の経路依存ブレに注意）</td></tr><tr class='row-highlight'><td class='num'><strong>500,000円</strong></td><td class='num'>106件</td><td class='num'>47.2%</td><td class='num pos'>+0.250%</td><td class='num'><strong>1.18</strong></td><td class='num pos'><strong>+19.65%</strong></td><td class='num neg'>-15.84%</td><td class='num'>122日</td><td class='note-col'>既定運用枠（+Fold 5/5）</td></tr><tr class=''><td class='num'><strong>1,000,000円</strong></td><td class='num'>114件</td><td class='num'>44.7%</td><td class='num pos'>+0.255%</td><td class='num'><strong>1.22</strong></td><td class='num pos'><strong>+29.27%</strong></td><td class='num neg'>-11.12%</td><td class='num'>130日</td><td class='note-col'>ほぼ全候補にアクセス可能（将来2枠分散の検討圏）</td></tr><tr class=''><td class='num'><strong>2,000,000円</strong></td><td class='num'>116件</td><td class='num'>45.7%</td><td class='num pos'>+0.297%</td><td class='num'><strong>1.26</strong></td><td class='num pos'><strong>+37.16%</strong></td><td class='num neg'>-9.08%</td><td class='num'>132日</td><td class='note-col'>高単価株まで網羅・流動性5億円フィルタで安定</td></tr><tr class=''><td class='num'><strong>5,000,000円</strong></td><td class='num'>116件</td><td class='num'>44.8%</td><td class='num pos'>+0.230%</td><td class='num'><strong>1.17</strong></td><td class='num pos'><strong>+24.99%</strong></td><td class='num neg'>-11.48%</td><td class='num'>135日</td><td class='note-col'>高単価株まで網羅・流動性5億円フィルタで安定</td></tr></tbody>
           </table>
         </div>
         <div class="ho-grid">
