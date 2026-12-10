@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>日本株スイング運用ダッシュボード (2026-12-09)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --sub: #64748b;
+    --border: #e2e8f0;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --pos: #059669;
+    --neg: #dc2626;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 0 32px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13.5px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  .top-header {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 18px 20px 16px;
+  }
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .top-header h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    letter-spacing: 0.01em;
+  }
+  .header-meta {
+    color: #cbd5e1;
+    font-size: 12px;
+  }
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill-buy { background: #10b981; color: #022c22; }
+  .pill-skip { background: #334155; color: #e2e8f0; border: 1px solid #475569; }
+  .pill-paper { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; font-weight: 500; }
+
+  .tab-bar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .tab-bar {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+    padding: 0 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--sub);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 13px 16px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .container {
+    max-width: 1220px;
+    margin: 18px auto 0;
+    padding: 0 16px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .banner {
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .banner-buy { background: #ecfdf5; border-color: #10b981; }
+  .banner-skip { background: #ffffff; border-color: #94a3b8; }
+  .banner-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .banner-buy .banner-title { color: #065f46; }
+  .banner-skip .banner-title { color: #334155; }
+  .decision-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .decision-grid .k { display: block; font-size: 11px; color: var(--sub); }
+  .decision-grid .v { display: block; font-size: 15px; margin-top: 2px; }
+  .decision-grid .v.big { font-size: 18px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card-label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+  .card-value { font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card-sub { font-size: 11.5px; color: var(--sub); margin-top: 4px; }
+
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 18px;
+    margin-bottom: 16px;
+  }
+  section h2 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    border-left: 4px solid var(--accent);
+    padding-left: 10px;
+  }
+  .section-note {
+    color: var(--sub);
+    font-size: 12px;
+    margin: 0 0 12px;
+  }
+  .scroll-hint {
+    display: none;
+    font-size: 11px;
+    color: var(--sub);
+    margin-bottom: 6px;
+    text-align: right;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 8px 9px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #334155;
+  }
+  tr:hover td { background: #f8fafc; }
+  .row-buy td { background: #f0fdf4; }
+  .row-highlight td { background: var(--accent-soft); }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sub { color: var(--sub); font-size: 11.5px; }
+  .pos { color: var(--pos); font-weight: 600; }
+  .neg { color: var(--neg); font-weight: 600; }
+  .muted { color: var(--sub); text-align: center !important; padding: 16px; }
+  .note-col { font-size: 11.5px; color: #475569; min-width: 180px; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-buy { background: #d1fae5; color: #065f46; }
+  .badge-mute { background: #f1f5f9; color: #475569; }
+  .badge-pending { background: #fef3c7; color: #92400e; }
+  .badge-open { background: #dbeafe; color: #1e40af; }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-grid section { margin-bottom: 0; }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .empty-chart {
+    padding: 26px 14px;
+    text-align: center;
+    color: var(--sub);
+    background: #f8fafc;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+
+  .ho-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .ho-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fafcff;
+  }
+  .ho-title { font-weight: 700; font-size: 14px; }
+  .ho-sub { font-size: 11.5px; color: var(--sub); margin-bottom: 8px; }
+  .ho-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .ho-metrics span { display: block; font-size: 11px; color: var(--sub); }
+  .ho-metrics strong { font-size: 14px; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .guide-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: #fcfcfd;
+  }
+  .guide-box h3 { margin: 0 0 8px; font-size: 14px; color: #0f172a; }
+  .guide-box ol { margin: 0; padding-left: 18px; }
+  .guide-box li { margin-bottom: 6px; }
+  .caution-box {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .caution-box h3 { margin: 0 0 8px; font-size: 14px; color: #92400e; }
+  .caution-box ul { margin: 0; padding-left: 18px; }
+  .caution-box li { margin-bottom: 6px; }
+
+  .hist-list { margin: 0; padding-left: 18px; font-size: 12px; }
+  .hist-list li { margin-bottom: 6px; }
+  .hist-list code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+    background: #f1f5f9;
+    padding: 3px 6px;
+    border-radius: 4px;
+    display: inline-block;
+    word-break: break-all;
+  }
+
+  footer {
+    max-width: 1220px;
+    margin: 18px auto 0;
+    padding: 0 16px;
+    text-align: center;
+    color: var(--sub);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    body { font-size: 13px; }
+    .top-header { padding: 14px 14px 12px; }
+    .top-header h1 { font-size: 17px; }
+    .container { padding: 0 10px; margin-top: 12px; }
+    .tab-bar { padding: 0 8px; }
+    .tab-btn { padding: 11px 12px; font-size: 13px; }
+    section { padding: 14px 12px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .card { padding: 11px 12px; }
+    .card-value { font-size: 17px; }
+    .scroll-hint { display: block; }
+    .chart-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-inner">
+      <div>
+        <h1>日本株スイング運用ダッシュボード</h1>
+        <div class="header-meta">
+          シグナル基準日: <strong>2026-12-09</strong> ／
+          最終更新: 2026-12-10 16:21 JST ／
+          モデル: LightGBM 5シード平均（33特徴量）
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill pill-skip">判定: SKIP（50万円枠）</span>
+        <span class="pill pill-paper">仮想売買: 保有・予約なし（新規エントリー可能）</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-bar-wrap" aria-label="レポート切替">
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="signal">翌営業日シグナル</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="forward">フォワード実績 (0件)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="guide">モデル実績 &amp; 運用ガイド</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Tab 1: 翌営業日シグナル -->
+    <div id="tab-signal" class="tab-panel active" role="tabpanel">
+      <div class="banner banner-skip">
+        <div class="banner-title">本日の判定（既定予算 50万円）: SKIP（新規買い見送り・キャッシュ温存）</div>
+        
+        <div class="decision-grid">
+          <div><span class="k">見送り理由</span><strong class="v">条件内最上位の予測スコアがエントリー閾値未満のため見送り</strong></div>
+          <div><span class="k">参考最上位銘柄（予算50万円内）</span><strong class="v">7148 ＦＰＧ</strong><span class="sub">（証券、商品先物取引業 / 全体1位）</span></div>
+          <div><span class="k">基準終値 / 予測スコア</span><strong class="v">1,361.0 円</strong><span class="sub">Score -0.000059（閾値 &gt;= +0.0020）</span></div>
+          <div><span class="k">14日ATR比率 / BUY圏銘柄数</span><strong class="v">2.27% / 0銘柄</strong><span class="sub">（ATR上限 &lt;= 5.0%）</span></div>
+        </div>
+        
+      </div>
+
+      <section>
+        <h2>条件通過 上位10銘柄（予算制約なし）</h2>
+        <p class="section-note">
+          流動性（20日平均売買代金 &gt;= 5億円）・株式分割異常除外・14日ATR上限（&lt;= 5.0%）を通過した上位銘柄です。
+          「100株必要資金目安」は寄付ギャップアップ余力（+3%）を含みます。スコア閾値（&gt;= +0.0020）通過は <strong>0銘柄</strong> です。
+        </p>
+        <div class="scroll-hint">※表は左右にスクロールできます</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">順位</th>
+                <th>判定</th>
+                <th>銘柄</th>
+                <th>業種</th>
+                <th class="num">基準終値</th>
+                <th class="num">100株必要資金目安</th>
+                <th class="num">予測スコア</th>
+                <th class="num">14日ATR</th>
+                <th class="num">利確目安 (+3.0%)</th>
+                <th class="num">損切り目安 (-2.0%)</th>
+              </tr>
+            </thead>
+            <tbody><tr class=''><td class='num'>1</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>7148 ＦＰＧ</strong></td><td>証券、商品先物取引業</td><td class='num'>1,361.0円</td><td class='num'><strong>140,183円</strong></td><td class='num neg'>-0.000059</td><td class='num'>2.27%</td><td class='num pos'>1,402.0円</td><td class='num neg'>1,333.0円</td></tr><tr class=''><td class='num'>2</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>8616 東海東京フィナンシャル・ホールディングス</strong></td><td>証券、商品先物取引業</td><td class='num'>690.0円</td><td class='num'><strong>71,070円</strong></td><td class='num neg'>-0.000436</td><td class='num'>2.31%</td><td class='num pos'>711.0円</td><td class='num neg'>676.0円</td></tr><tr class=''><td class='num'>3</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>4887 サワイグループホールディングス</strong></td><td>医薬品</td><td class='num'>1,501.5円</td><td class='num'><strong>154,654円</strong></td><td class='num neg'>-0.000486</td><td class='num'>2.63%</td><td class='num pos'>1,547.0円</td><td class='num neg'>1,471.0円</td></tr><tr class=''><td class='num'>4</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>6250 やまびこ</strong></td><td>機械</td><td class='num'>3,580.0円</td><td class='num'><strong>368,740円</strong></td><td class='num neg'>-0.000584</td><td class='num'>3.35%</td><td class='num pos'>3,690.0円</td><td class='num neg'>3,505.0円</td></tr><tr class=''><td class='num'>5</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>8604 野村ホールディングス</strong></td><td>証券、商品先物取引業</td><td class='num'>1,385.5円</td><td class='num'><strong>142,706円</strong></td><td class='num neg'>-0.000585</td><td class='num'>2.75%</td><td class='num pos'>1,428.0円</td><td class='num neg'>1,357.0円</td></tr><tr class=''><td class='num'>6</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>3315 日本コークス工業</strong></td><td>石油・石炭製品</td><td class='num'>89.0円</td><td class='num'><strong>9,167円</strong></td><td class='num neg'>-0.000681</td><td class='num'>3.93%</td><td class='num pos'>92.0円</td><td class='num neg'>87.0円</td></tr><tr class=''><td class='num'>7</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>8601 大和証券グループ本社</strong></td><td>証券、商品先物取引業</td><td class='num'>1,694.0円</td><td class='num'><strong>174,482円</strong></td><td class='num neg'>-0.000686</td><td class='num'>2.44%</td><td class='num pos'>1,745.0円</td><td class='num neg'>1,660.0円</td></tr><tr class=''><td class='num'>8</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>4784 ＧＭＯインターネット</strong></td><td>情報・通信業</td><td class='num'>327.0円</td><td class='num'><strong>33,681円</strong></td><td class='num neg'>-0.000747</td><td class='num'>3.82%</td><td class='num pos'>337.0円</td><td class='num neg'>320.0円</td></tr><tr class=''><td class='num'>9</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>7936 アシックス</strong></td><td>その他製品</td><td class='num'>4,158.0円</td><td class='num'><strong>428,274円</strong></td><td class='num neg'>-0.000756</td><td class='num'>3.58%</td><td class='num pos'>4,285.0円</td><td class='num neg'>4,070.0円</td></tr><tr class=''><td class='num'>10</td><td><span class='badge badge-mute'>閾値未満</span></td><td><strong>9072 ニッコンホールディングス</strong></td><td>陸運業</td><td class='num'>4,097.0円</td><td class='num'><strong>421,991円</strong></td><td class='num neg'>-0.000760</td><td class='num'>2.37%</td><td class='num pos'>4,220.0円</td><td class='num neg'>4,015.0円</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>直近の推奨シグナル履歴（最新10営業日）</h2>
+        <ul class="hist-list">
+          <li><code>[2026-12-09] SKIP (50万) | 理由=score_below_threshold | 参考1位=7148 ＦＰＧ (証券、商品先物取引業) | 終値=1,361.0円 | Score=-0.00006 | ATR=2.27% | 保有・予約なし（新規エントリー可能）</code></li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Tab 2: フォワード実績 -->
+    <div id="tab-forward" class="tab-panel" role="tabpanel">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="card-label">推定総資産（仮想）</div>
+          <div class="card-value">500,000円</div>
+          <div class="card-sub">初期: 500,000円 / 現金: 500,000円</div>
+        </div>
+        <div class="card">
+          <div class="card-label">実現累積損益</div>
+          <div class="card-value pos">+0円</div>
+          <div class="card-sub">累積リターン: +0.00%</div>
+        </div>
+        <div class="card">
+          <div class="card-label">決済数 / 勝率</div>
+          <div class="card-value">0件 / -</div>
+          <div class="card-sub">勝 0 / 負 0（WF基準: 49.5%）</div>
+        </div>
+        <div class="card">
+          <div class="card-label">プロフィットファクター</div>
+          <div class="card-value">-</div>
+          <div class="card-sub">平均損益: -（WF基準: 1.39）</div>
+        </div>
+        <div class="card">
+          <div class="card-label">最大ドローダウン</div>
+          <div class="card-value neg">0.00%</div>
+          <div class="card-sub">平均保有: -（WF基準: -12.56%）</div>
+        </div>
+      </div>
+
+      <section>
+        <h2>現在の予約中注文・保有中ポジション</h2>
+        <p class="section-note">ペーパートレード最終同期: -</p>
+        <div class="scroll-hint">※表は左右にスクロールできます</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>状態</th><th>銘柄</th><th>数量 / 単価</th><th>進捗</th><th>利確 / 損切りライン</th></tr>
+            </thead>
+            <tbody><tr><td colspan="5" class="muted">現在、予約中・保有中のポジションはありません。</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="chart-grid">
+        <section>
+          <h2>資産推移（エクイティカーブ）</h2>
+          <div class="empty-chart">資産推移: 決済済みトレードが1件以上になるとグラフが表示されます。</div>
+        </section>
+        <section>
+          <h2>ドローダウン推移</h2>
+          <div class="empty-chart">ドローダウン推移: 決済済みトレードが1件以上になるとグラフが表示されます。</div>
+        </section>
+      </div>
+
+      <section>
+        <h2>決済理由別パフォーマンス</h2>
+        <div class="scroll-hint">※表は左右にスクロールできます</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>決済理由</th><th class="num">件数</th><th class="num">勝率</th><th class="num">平均損益率</th><th class="num">合計損益</th></tr>
+            </thead>
+            <tbody><tr><td colspan="5" class="muted">決済済みトレードはまだありません。</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>決済済みトレード履歴（新しい順）</h2>
+        <div class="scroll-hint">※表は左右にスクロールできます</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>約定日</th><th>決済日</th><th>銘柄</th><th class="num">株数</th>
+                <th class="num">買値</th><th class="num">売値</th><th class="num">保有</th><th>理由</th>
+                <th class="num">純損益率</th><th class="num">純損益額</th><th class="num">決済後残高</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="11" class="muted">決済済みトレードはまだありません。</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tab 3: モデル実績 & 運用ガイド -->
+    <div id="tab-guide" class="tab-panel" role="tabpanel">
+      <section>
+        <h2>現行モデルの理論収益率（予算帯別 5分割WF &amp; 封印ホールドアウト）</h2>
+        <p class="section-note">
+          現行採用モデル（33特徴量・5シード平均・最大1枠・閾値 &gt;= +0.0020・ATR &lt;= 5.0%・往復スリッページ0.10%控除後）の過去データ検証実績です。
+          ※バックテストの理論値であり、実運用では相場環境や寄付ギャップ等により変動します。
+        </p>
+        <div class="scroll-hint">※表は左右にスクロールできます</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">予算帯</th>
+                <th class="num">取引件数</th>
+                <th class="num">勝率</th>
+                <th class="num">1取引平均損益</th>
+                <th class="num">PF</th>
+                <th class="num">累積収益率</th>
+                <th class="num">最大DD</th>
+                <th class="num">見送り日</th>
+                <th>帯域の特徴</th>
+              </tr>
+            </thead>
+            <tbody><tr class=''><td class='num'><strong>100,000円</strong></td><td class='num'>97件</td><td class='num'>47.4%</td><td class='num pos'>+0.099%</td><td class='num'><strong>1.12</strong></td><td class='num pos'><strong>+11.44%</strong></td><td class='num neg'>-11.44%</td><td class='num'>163日</td><td class='note-col'>株価約970円以下に限定されるため上位候補の見送り増</td></tr><tr class=''><td class='num'><strong>300,000円</strong></td><td class='num'>102件</td><td class='num'>54.9%</td><td class='num pos'>+0.329%</td><td class='num'><strong>1.29</strong></td><td class='num pos'><strong>+26.97%</strong></td><td class='num neg'>-19.00%</td><td class='num'>148日</td><td class='note-col'>勝率が高い一方、単一枠のためDDはやや大きめ</td></tr><tr class='row-highlight'><td class='num'><strong>500,000円</strong></td><td class='num'>111件</td><td class='num'>49.5%</td><td class='num pos'>+0.381%</td><td class='num'><strong>1.39</strong></td><td class='num pos'><strong>+37.98%</strong></td><td class='num neg'>-12.56%</td><td class='num'>139日</td><td class='note-col'>現行モデルのスイートスポット（リスクリターン最良）</td></tr><tr class=''><td class='num'><strong>1,000,000円</strong></td><td class='num'>116件</td><td class='num'>46.6%</td><td class='num pos'>+0.289%</td><td class='num'><strong>1.26</strong></td><td class='num pos'><strong>+29.90%</strong></td><td class='num neg'>-18.63%</td><td class='num'>135日</td><td class='note-col'>ほぼ全候補にアクセス可（将来2枠分散の検討圏）</td></tr><tr class=''><td class='num'><strong>2,000,000円</strong></td><td class='num'>119件</td><td class='num'>46.2%</td><td class='num pos'>+0.274%</td><td class='num'><strong>1.20</strong></td><td class='num pos'><strong>+25.70%</strong></td><td class='num neg'>-17.86%</td><td class='num'>129日</td><td class='note-col'>高単価株まで網羅・全帯域プラスを維持</td></tr><tr class=''><td class='num'><strong>5,000,000円</strong></td><td class='num'>119件</td><td class='num'>47.1%</td><td class='num pos'>+0.301%</td><td class='num'><strong>1.25</strong></td><td class='num pos'><strong>+34.37%</strong></td><td class='num neg'>-17.91%</td><td class='num'>128日</td><td class='note-col'>流動性5億円以上フィルタにより大口帯でも安定</td></tr></tbody>
+          </table>
+        </div>
+        <div class="ho-grid">
+          <div class='ho-card'>  <div class='ho-title'>予算 500,000円（1枠）</div>  <div class='ho-sub'>2026-07-21 ～ 2026-12-02（直近90営業日）</div>  <div class='ho-metrics'>    <div><span>累積収益率</span><strong class='pos'>+8.80%</strong></div>    <div><span>勝率 / 件数</span><strong>62.5% (24件)</strong></div>    <div><span>PF / 平均損益</span><strong>1.53 / +0.515%</strong></div>    <div><span>最大DD</span><strong class='neg'>-3.70%</strong></div>  </div></div><div class='ho-card'>  <div class='ho-title'>予算 1,000,000円（1枠）</div>  <div class='ho-sub'>2026-07-21 ～ 2026-12-02（直近90営業日）</div>  <div class='ho-metrics'>    <div><span>累積収益率</span><strong class='pos'>+6.71%</strong></div>    <div><span>勝率 / 件数</span><strong>60.0% (25件)</strong></div>    <div><span>PF / 平均損益</span><strong>1.28 / +0.365%</strong></div>    <div><span>最大DD</span><strong class='neg'>-7.14%</strong></div>  </div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>運用ルール &amp; リスク管理チェック</h2>
+        <div class="two-col">
+          <div class="guide-box">
+            <h3>売買ルール・1日の運用フロー</h3>
+            <ol>
+              <li><strong>大引け後（16:30自動実行）</strong>：日足・5分足の未取得分を自動補完し、モデル再学習と翌営業日の推奨銘柄を算出（スコア &gt;= +0.002 かつ 14日ATR &lt;= 5.0% 未満なら見送り）。</li>
+              <li><strong>翌朝 寄り前（08:45〜08:52）</strong>：気配値・規制情報・余力を確認し、問題なければ <strong>前場寄成（成行買い）</strong> で100株単位発注。既存保有株がある日は損切り逆指値を再セット。</li>
+              <li><strong>翌朝 寄り後（09:05〜09:15）</strong>：約定単価を確認後、サーバーサイドへ <strong>損切り逆指値売り（-2.0%・呼値切り下げ・ヒット後成行）</strong> を常駐。</li>
+              <li><strong>場中（09:00〜15:30）</strong>：利確目安（<strong>+3.0%・呼値切り上げ</strong>）到達時は逆指値を取消して拘束解除後に成行利確（場中疑似OCO監視）。</li>
+              <li><strong>満了決済（5営業日目 14:50〜15:15）</strong>：利確・損切り未達のまま最大保有日数に達したら、逆指値を取消して <strong>後場引成</strong> で手仕舞い。</li>
+            </ol>
+          </div>
+          <div class="caution-box">
+            <h3>運用上の注意点・リスク管理チェック</h3>
+            <ul>
+              <li><strong>寄り前ギャップアップ過大は見送り</strong>：前日終値比 +3.0%超の気配値や特別買気配・ストップ高気配は高値掴み・余力不足の原因になるためエントリーしない。</li>
+              <li><strong>決算発表・材料・規制の確認</strong>：モデルは決算日程を直接織り込んでいないため、保有期間中（1〜5営業日）に本決算・増担保規制・売買停止がないか発注前に目視確認する。</li>
+              <li><strong>損切り逆指値は当日限り有効</strong>：仕様上、逆指値は毎営業日失効するため、2日目以降の寄り前に必ず再セットする。</li>
+              <li><strong>現物100株単元＆差金決済禁止</strong>：10万円帯は株価970円以下に限定されパフォーマンスが低下しやすい。また同一資金での同日回転売買は不可。</li>
+              <li><strong>フォワード再現性の確認</strong>：本番移行前はペーパートレードで20〜30件程度の実績を積み、WF基準（勝率約50%前後・PF 1.3前後・最大DD -12〜15%圏）との乖離を点検する。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    日本株短期スイング自動検証レポート（自動生成）<br>
+    ※本ページは個人のシステム検証・記録用ダッシュボードであり、特定銘柄の売買を推奨するものではありません。
+  </footer>
+
+<script>
+(function() {
+  const buttons = Array.from(document.querySelectorAll(".tab-btn"));
+  const panels = Array.from(document.querySelectorAll(".tab-panel"));
+  const validTabs = new Set(buttons.map(b => b.dataset.tab));
+
+  function activate(tabName, updateHash) {
+    const target = validTabs.has(tabName) ? tabName : "signal";
+    buttons.forEach(btn => {
+      const isActive = btn.dataset.tab === target;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+    panels.forEach(panel => {
+      panel.classList.toggle("active", panel.id === "tab-" + target);
+    });
+    if (updateHash && history.replaceState) {
+      history.replaceState(null, "", "#" + target);
+    }
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => activate(btn.dataset.tab, true));
+  });
+
+  window.addEventListener("hashchange", () => {
+    activate(location.hash.replace(/^#/, ""), false);
+  });
+
+  const initial = location.hash.replace(/^#/, "");
+  if (validTabs.has(initial)) {
+    activate(initial, false);
+  }
+})();
+</script>
+</body>
+</html>
